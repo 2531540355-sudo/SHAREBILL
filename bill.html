@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hóa Đơn Nhóm — PawsBill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="bill">
+  <main class="container main-content bill-container">
+    <!-- Banner chế độ chỉ xem dành cho người nhận -->
+    <section class="hero-bar">
+      <div class="hero-mascot-wrap" id="billMascot"></div>
+      <div class="hero-copy">
+        <div class="title-row">
+          <h1 id="billTripTitle" style="font-size:1.45rem;">Hóa đơn nhóm</h1>
+          <span class="badge badge-neutral" id="billHostBadge">👑 Chủ quản: ---</span>
+        </div>
+        <p class="trip-meta" id="billTripMeta"></p>
+        <p class="helper-muted" id="billModeBanner" style="margin-top:4px;"></p>
+      </div>
+    </section>
+
+    <!-- Thống kê tự động cho cả nhóm cùng theo dõi -->
+    <section class="card">
+      <div class="kpi-grid">
+        <div class="kpi-box kpi-highlight">
+          <span class="kpi-label">Tổng chi cả nhóm</span>
+          <strong class="kpi-val" id="billKpiTotal">0đ</strong>
+        </div>
+        <div class="kpi-box kpi-success">
+          <span class="kpi-label">Chủ bill đã nhận</span>
+          <strong class="kpi-val" id="billKpiVerified">0đ</strong>
+        </div>
+        <div class="kpi-box kpi-amber">
+          <span class="kpi-label">Chờ chủ bill duyệt</span>
+          <strong class="kpi-val" id="billKpiPending">0đ</strong>
+        </div>
+        <div class="kpi-box">
+          <span class="kpi-label">Còn chưa chuyển</span>
+          <strong class="kpi-val" id="billKpiMissing">0đ</strong>
+        </div>
+      </div>
+      <div class="progress-wrap" style="margin-bottom:0;">
+        <div class="progress-label-row">
+          <span>Tiến độ hoàn thành</span>
+          <strong id="billProgressText">0/0 bạn đã xác minh</strong>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="billProgressFill" style="width:0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QR chung & Form tự xác nhận của người chuyển -->
+    <div class="grid-2-equal">
+      <section class="card qr-recipient-card">
+        <h2 style="margin-bottom:6px;">💳 Quét mã QR chung để chuyển khoản</h2>
+        <p class="helper-muted" style="margin-bottom:12px;">Cả nhóm chuyển về cùng 1 tài khoản của chủ quản tạo bill.</p>
+        <div class="qr-frame" id="billQrImgWrap"></div>
+        <div class="qr-details">
+          <div><span>Ngân hàng</span><strong id="billBankName">---</strong></div>
+          <div><span>Số TK</span><strong id="billAccountNo">---</strong></div>
+          <div><span>Chủ TK</span><strong id="billAccountName">---</strong></div>
+          <div><span>Nội dung gợi ý</span><strong id="billTransferNote">---</strong></div>
+        </div>
+        <div class="btn-group" style="margin-top:12px;">
+          <button type="button" class="btn btn-neutral btn-sm" id="btnBillCopyStk" style="flex:1;">Copy STK</button>
+          <button type="button" class="btn btn-neutral btn-sm" id="btnBillCopyNote" style="flex:1;">Copy nội dung</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 style="margin-bottom:4px;">✅ Xác nhận bạn đã chuyển khoản</h2>
+        <p class="helper-muted" style="margin-bottom:12px;">
+          Sau khi bấm gửi, trạng thái sẽ chuyển sang <strong>Chờ chủ bill duyệt</strong> để chủ quản đối chiếu ảnh rồi xác nhận thực nhận.
+        </p>
+
+        <form id="recipientForm" class="form-stack">
+          <div class="field">
+            <label for="recMemberSelect">Chọn tên của bạn *</label>
+            <select id="recMemberSelect" class="input" required></select>
+          </div>
+          <div class="live-preview" id="recAmountDisplay">Chọn tên để xem đúng số tiền cần chuyển.</div>
+          <div class="field">
+            <label for="recProofInput">Đính kèm ảnh bill đã chuyển khoản *</label>
+            <label class="dropzone dropzone-compact" for="recProofInput">
+              <input type="file" id="recProofInput" accept="image/*" hidden />
+              <strong>📷 Bấm chọn ảnh biên lai CK</strong>
+              <span>Ảnh được tự nén nhỏ để gửi nhanh.</span>
+            </label>
+            <div id="recProofPreviewWrap" class="proof-preview-inline hidden">
+              <img id="recProofPreviewImg" alt="Ảnh bill của bạn" />
+              <span class="helper-muted">Đã đính kèm ảnh biên lai</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="recNoteInput">Ghi chú (tùy chọn)</label>
+            <input type="text" id="recNoteInput" class="input" placeholder="VD: Đã CK từ VCB lúc 20:15" />
+          </div>
+          <button type="submit" class="btn btn-primary" id="btnRecSubmit">
+            📨 Tôi đã chuyển khoản
+          </button>
+        </form>
+
+        <p id="recStatusMessage" class="helper-muted hidden" style="margin-top:10px;font-weight:700;"></p>
+
+        <div id="recSlipBox" class="slip-box hidden">
+          <strong>🎟️ Phiếu xác nhận đã tạo</strong>
+          <p class="helper-muted" style="margin:4px 0 8px;">Copy mã bên dưới (hoặc tải file) gửi lại nhóm Zalo để chủ bill nạp &amp; duyệt nhanh nhé!</p>
+          <textarea id="recSlipCode" class="input" rows="3" readonly></textarea>
+          <div class="btn-group wrap" style="margin-top:8px;">
+            <button type="button" class="btn btn-primary btn-xs" id="btnRecCopySlip">📋 Copy mã xác nhận</button>
+            <button type="button" class="btn btn-neutral btn-xs" id="btnRecDownloadSlip">⬇️ Tải file (.json)</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Chi tiết số tiền & trạng thái từng người trong nhóm -->
+    <section class="card">
+      <div class="card-head">
+        <h2>👥 Danh sách &amp; số tiền cụ thể từng người</h2>
+      </div>
+      <div id="billMembersTable" class="settlement-list"></div>
+    </section>
+
+    <!-- Chi tiết từng khoản chi -->
+    <section class="card">
+      <div class="card-head">
+        <h2>🧾 Chi tiết các khoản chi cộng dồn</h2>
+      </div>
+      <div id="billExpensesList" class="expenses-list"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Hóa đơn chỉ đọc xuất từ PawsBill · Trạng thái “Đã nhận” chỉ do chủ quản xác minh
+  </footer>
+
+  <!-- Lightbox phóng to ảnh bill -->
+  <div class="modal-backdrop hidden" id="proofLightboxModal">
+    <div class="modal-card modal-lightbox">
+      <div class="modal-head">
+        <h3 id="lightboxTitle">Ảnh chuyển khoản</h3>
+        <button class="icon-close" id="btnCloseLightbox" type="button">✕</button>
+      </div>
+      <p class="helper-muted" id="lightboxMeta" style="margin-bottom:10px;"></p>
+      <img id="lightboxImg" alt="Ảnh biên lai" class="lightbox-img" />
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>

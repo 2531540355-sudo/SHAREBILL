@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lịch Sử Chuyến Đi — PawsBill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="history">
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-logo" id="brandLogo"></span>
+        <div>
+          <span class="brand-title">PawsBill</span>
+          <span class="brand-sub">Lịch sử tách riêng từng chuyến đi &amp; nhóm bạn</span>
+        </div>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">🧾 Quản Lý &amp; QR</a>
+        <a href="history.html" class="nav-link active">📚 Lịch Sử Nhóm</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-bar">
+      <div class="hero-mascot-wrap" id="historyMascot"></div>
+      <div class="hero-copy">
+        <p>Mỗi cuộc đi chơi được tách thành một sổ riêng. Bạn có thể mở lại để duyệt ảnh CK, xem hóa đơn tập thể hoặc nhân bản nhóm cũ cho lần đi tới.</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-primary btn-sm" id="btnNewTripFromHistory" type="button">➕ Tạo chuyến mới</button>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-box">
+        <span class="kpi-label">Tổng số chuyến</span>
+        <strong class="kpi-val" id="historyStatsTotalTrips">0</strong>
+      </div>
+      <div class="kpi-box kpi-amber">
+        <span class="kpi-label">Đang thu tiền</span>
+        <strong class="kpi-val" id="historyStatsActive">0</strong>
+      </div>
+      <div class="kpi-box kpi-success">
+        <span class="kpi-label">Đã hoàn thành</span>
+        <strong class="kpi-val" id="historyStatsDone">0</strong>
+      </div>
+      <div class="kpi-box kpi-highlight">
+        <span class="kpi-label">Tổng chi tích lũy</span>
+        <strong class="kpi-val" id="historyStatsTotalMoney">0đ</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar-row">
+        <input type="search" id="historySearchInput" class="input search-input" placeholder="Tìm theo tên chuyến, chủ quản, bạn bè..." />
+        <div class="filter-pills" id="historyFilterBtns">
+          <button type="button" class="pill active" data-filter="all">Tất cả</button>
+          <button type="button" class="pill" data-filter="active">Đang thu</button>
+          <button type="button" class="pill" data-filter="completed">Hoàn thành</button>
+        </div>
+      </div>
+      <div class="history-grid" id="historyGrid"></div>
+      <div class="empty-state hidden" id="historyEmpty">Không tìm thấy chuyến đi nào phù hợp.</div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2>💾 Sao lưu &amp; Khôi phục</h2>
+      </div>
+      <p class="helper-text">Xuất file JSON để cất giữ toàn bộ chuyến đi, ảnh chứng từ, thông tin chủ quản và mã QR chung.</p>
+      <div class="btn-group wrap">
+        <button type="button" class="btn btn-neutral btn-sm" id="btnExportAllBackup">⬇️ Xuất sao lưu (.json)</button>
+        <button type="button" class="btn btn-neutral btn-sm" id="btnImportBackup">⬆️ Nhập sao lưu</button>
+        <input type="file" id="importFileInput" accept="application/json" hidden />
+        <button type="button" class="btn btn-neutral btn-sm" id="btnLoadDemoFromHistory">Nạp dữ liệu mẫu</button>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="btnFreshStartHistory">Xóa hết, làm mới</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">PawsBill · Lịch sử các nhóm riêng biệt 🐾</footer>
+
+  <div class="modal-backdrop hidden" id="tripModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="tripModalTitle">Tạo chuyến đi mới</h3>
+        <button class="icon-close" id="btnCloseTripModal" type="button">✕</button>
+      </div>
+      <form id="tripForm" class="form-stack">
+        <input type="hidden" id="tripEditId" />
+        <div class="field">
+          <label for="tripNameInput">Tên chuyến đi *</label>
+          <input type="text" id="tripNameInput" class="input" placeholder="VD: Phú Quốc 3N2Đ..." required />
+        </div>
+        <div class="field">
+          <label for="tripHostInput">👑 Tên chủ quản tạo bill *</label>
+          <input type="text" id="tripHostInput" class="input" placeholder="VD: Thảo..." required />
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="tripDateInput">Ngày đi</label>
+            <input type="date" id="tripDateInput" class="input" />
+          </div>
+          <div class="field">
+            <label for="tripNoteInput">Ghi chú</label>
+            <input type="text" id="tripNoteInput" class="input" />
+          </div>
+        </div>
+        <div class="field" id="tripMembersInitWrap">
+          <label for="tripMembersInitInput">Thành viên khác (cách nhau dấu phẩy)</label>
+          <input type="text" id="tripMembersInitInput" class="input" placeholder="An, Bình, Chi..." />
+        </div>
+        <div class="field">
+          <label>Chọn thú cưng đại diện</label>
+          <div class="pet-picker" id="tripPetPicker"></div>
+        </div>
+        <div class="form-actions end">
+          <button type="button" class="btn btn-neutral" onclick="closeModal('tripModal')">Đóng</button>
+          <button type="submit" class="btn btn-primary">Lưu &amp; mở chuyến đi</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mã QR & Ngân Hàng Cố Định 🐾 PawsBill</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Quicksand:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-page="qr">
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-logo" id="brandLogo"></span>
+        <div>
+          <span class="brand-title">PawsBill <span class="sparkle">✨</span></span>
+          <span class="brand-sub">Gắn ngân hàng, chủ quản & mã QR cố định tự lưu</span>
+        </div>
+      </a>
+      <nav class="main-nav">
+        <a href="index.html" class="nav-link">🧾 Chia Bill</a>
+        <a href="history.html" class="nav-link">📚 Lịch Sử Chuyến Đi</a>
+        <a href="qr.html" class="nav-link active">💳 QR & Ngân Hàng</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="hero-card">
+      <div class="hero-mascot-wrap" id="qrPageMascot"></div>
+      <div class="hero-speech">
+        <div class="speech-tag">Quầy thu ngân Chibi</div>
+        <p>Điền tên chủ quản và thông tin ngân hàng ở đây — gõ tới đâu hệ thống <strong>tự động lưu</strong> tới đó, quay về trang chia bill là dùng ngay!</p>
+      </div>
+      <div class="hero-actions">
+        <a href="index.html" class="btn btn-soft btn-sm">← Về trang chia bill</a>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <!-- Cột 1: Form cài đặt cố định -->
+      <section class="card">
+        <div class="card-head">
+          <h2>🏦 Chủ quản & Ngân hàng cố định</h2>
+          <span class="autosave-pill" id="qrAutoSaveStatus">🟢 Tự động lưu: Sẵn sàng</span>
+        </div>
+        <form id="bankForm" class="form-stack">
+          <div class="field host-highlight-box">
+            <label for="qrHostNameInput">👑 Tên chủ quản tạo bill (tự đồng bộ sang trang Chia Bill)</label>
+            <input type="text" id="qrHostNameInput" class="input" placeholder="VD: Thảo, Minh Anh, Hùng..." />
+          </div>
+
+          <div class="field">
+            <label for="bankSelect">Chọn ngân hàng / ví</label>
+            <select id="bankSelect" class="input"></select>
+          </div>
+
+          <div class="field hidden" id="bankCustomCodeWrap">
+            <label for="bankCustomCodeInput">Tên ngân hàng hoặc mã ví riêng</label>
+            <input type="text" id="bankCustomCodeInput" class="input" placeholder="VD: MoMo, ZaloPay, Shinhan..." />
+          </div>
+
+          <div class="form-row-2">
+            <div class="field">
+              <label for="bankAccountNo">Số tài khoản / SĐT ví *</label>
+              <input type="text" id="bankAccountNo" class="input" placeholder="VD: 0912345678" />
+            </div>
+            <div class="field">
+              <label for="bankAccountName">Tên chủ tài khoản (IN HOA càng đẹp)</label>
+              <input type="text" id="bankAccountName" class="input" placeholder="VD: NGUYEN VAN A" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bankTemplate">Mẫu nội dung chuyển khoản tự động</label>
+            <input type="text" id="bankTemplate" class="input" placeholder="CHIA BILL {TRIP} - {NAME}" />
+            <small class="helper-inline">Dùng <code>{TRIP}</code> (tên chuyến) và <code>{NAME}</code> (tên người trả) để tự điền.</small>
+          </div>
+
+          <div class="field">
+            <label>Chế độ hiển thị mã QR khi chốt bill</label>
+            <div class="radio-cards">
+              <label class="radio-card">
+                <input type="radio" name="qrMode" id="qrModeVietQr" value="vietqr" checked />
+                <div>
+                  <strong>⚡ Tự tạo VietQR kèm đúng số tiền</strong>
+                  <span>Mỗi bạn quét là tự điền đúng tiền & nội dung (cần Internet & ngân hàng hỗ trợ).</span>
+                </div>
+              </label>
+              <label class="radio-card">
+                <input type="radio" name="qrMode" id="qrModeFixed" value="fixed" />
+                <div>
+                  <strong>🖼️ Luôn dùng ảnh QR cố định tải lên</strong>
+                  <span>Hiển thị đúng ảnh QR cá nhân bạn tải lên bên dưới (dùng cả khi offline).</span>
+                </div>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>Tải ảnh mã QR cá nhân cố định (từ app ngân hàng / MoMo)</label>
+            <label class="dropzone dropzone-compact" for="customQrFileInput">
+              <input type="file" id="customQrFileInput" accept="image/*" hidden />
+              <strong>📤 Bấm chọn ảnh QR của bạn</strong>
+              <span>Ảnh được tự nén nhỏ và tự lưu cố định trong trình duyệt.</span>
+            </label>
+            <div id="customQrPreviewWrap" class="uploaded-qr-wrap hidden">
+              <img id="customQrThumb" alt="QR cá nhân" />
+              <button type="button" class="btn btn-danger-soft btn-xs" id="btnRemoveCustomQr">Xóa ảnh QR đã tải</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary" id="btnSaveBankSettings">
+            ✅ Xác nhận & thử pháo giấy lưu
+          </button>
+        </form>
+      </section>
+
+      <!-- Cột 2: Thẻ xem trước trực tiếp -->
+      <section class="card preview-qr-card">
+        <div class="card-head">
+          <h2>✨ Xem trước thẻ QR gửi bạn bè</h2>
+        </div>
+        <div class="form-row-2" style="margin-bottom:14px;">
+          <div class="field">
+            <label for="previewFriendInput">Tên người thử</label>
+            <input type="text" id="previewFriendInput" class="input" value="An" />
+          </div>
+          <div class="field">
+            <label for="previewAmountInput">Số tiền thử (VNĐ)</label>
+            <input type="text" id="previewAmountInput" class="input" value="200000" />
+          </div>
+        </div>
+
+        <div class="cute-bank-card">
+          <div class="bank-card-ribbon">🐾 THẺ NHẬN TIỀN CHÍNH CHỦ</div>
+          <div class="qr-frame" id="previewCardImgWrap"></div>
+          <div class="qr-details">
+            <div><span>Chủ quản bill:</span> <strong id="previewHostName">Chưa nhập</strong></div>
+            <div><span>Ngân hàng:</span> <strong id="previewBankName">Chưa cài đặt</strong></div>
+            <div><span>Số TK:</span> <strong id="previewAccountNo">---</strong></div>
+            <div><span>Chủ TK:</span> <strong id="previewAccountName">---</strong></div>
+            <div><span>Nội dung:</span> <strong id="previewContentText">---</strong></div>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="btnTestCopyBank" style="width:100%;margin-top:10px;">
+            📋 Copy toàn bộ thông tin chuyển khoản
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>Mọi thông tin chủ quản, ngân hàng & QR tự lưu riêng trên máy của bạn (localStorage) 🐾</p>
+  </footer>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="app.js"></script>
+</body>
+</html>
